@@ -110,6 +110,9 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:grid;gap:6px;pointer-events:none}
 #toast div{background:#16191c;color:#fff;padding:10px 14px;border-radius:8px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #print .sheet:first-child{break-before:auto}
+.shtabs{display:flex;gap:3px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;background:var(--btn);border-radius:12px;padding:3px;align-items:center}.shtabs::-webkit-scrollbar{display:none}
+.shtabs button{flex:0 0 auto;min-height:44px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:transparent!important;color:var(--ink)!important;font-weight:500;font-size:15px;border-radius:9px;padding:0 16px}
+.shtabs button.on{background:var(--panel)!important;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 #helpBtn{min-width:44px;font-size:18px}#dHelp,#dImp{width:min(760px,96vw)}.help details{border-bottom:1px solid var(--line);padding:6px 0}.help summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}.help ul{margin:4px 0 6px;padding-left:20px}.help li{margin:3px 0}
 .phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:10px 0}.phc{display:grid;gap:4px}.phimg{padding:0;overflow:hidden;height:130px;background:#000}.phimg img{width:100%;height:100%;object-fit:cover;display:block}.phc input{min-height:36px}
 #dPhoto{width:min(860px,96vw)}#dScan{width:min(640px,96vw)}
@@ -243,7 +246,7 @@ button.dot.on{box-shadow:0 0 0 2px var(--tint)}
 <section id="s-map" class="on">
 
  <div class="card mapcard">
-  <div class="mbar"><select id="mSheet" aria-label="Blatt"></select><button class="sm" id="mNew">+ Blatt</button><button class="sm" id="mMore">Blatt …</button></div>
+  <div class="mbar"><div id="shTabs" class="shtabs" role="tablist" aria-label="Blätter"></div><select id="mSheet" aria-label="Blatt" hidden></select><button class="sm" id="mNew">+ Blatt</button><button class="sm" id="mMore">Blatt …</button></div>
   <div class="tools" id="tools"></div>
   <div class="tools" id="quickSym"></div>
   <div class="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -270,11 +273,14 @@ button.dot.on{box-shadow:0 0 0 2px var(--tint)}
   <div class="row" style="align-items:center;margin-top:10px"><b style="flex:1 1 auto">Aktuelle Werte (PEGELONLINE)</b><button type="button" class="sm fix" id="rhLiveBtn">Aktualisieren</button></div>
   <pre id="rhLive" style="white-space:pre-wrap;font:13px/1.4 system-ui;background:var(--btn);padding:8px;border-radius:8px;margin:6px 0"></pre>
   <details><summary class="hint" style="cursor:pointer;min-height:36px">Eigene Landmarken ergänzen</summary><p class="hint">Eine Zeile je Landmarke: <code>Rhein-km;linksrheinisch;rechtsrheinisch</code>, z. B. <code>556,1;;Anleger St. Goarshausen</code>. Wird nur auf diesem Gerät gespeichert.</p><textarea id="rhLm" rows="5" placeholder="556,1;;Anleger St. Goarshausen"></textarea></details></div>
- <div id="nsSchnitt" hidden><div class="row"><div><label for="nsN">Geschosse über Gelände</label><input id="nsN" type="number" min="1" max="12" value="3"></div><div><label for="nsD">Dach</label><select id="nsD"><option value="sattel">Satteldach</option><option value="flach">Flachdach</option></select></div></div>
+ <div id="nsSchnitt" hidden><div class="row"><div><label for="nsN">Geschosse über Gelände</label><input id="nsN" type="number" min="1" max="60" value="3" inputmode="numeric"></div><div><label for="nsD">Dach</label><select id="nsD"><option value="sattel">Satteldach</option><option value="flach">Flachdach</option></select></div></div>
   <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input id="nsK" type="checkbox" checked style="width:22px;min-height:22px"> Kellergeschoss</label></div>
  <label for="nsName">Name des Blatts</label><input id="nsName" placeholder="z. B. Grundriss 1. OG">
  <div class="row" style="margin-top:12px"><button class="pri">Anlegen</button><button type="button" class="ghost fix" id="dNewC">Abbrechen</button></div></form></dialog>
 <dialog id="dSheet"><h2>Blatt</h2><label for="shName">Name</label><div class="row"><input id="shName"><button class="fix" data-a="ren">Umbenennen</button></div>
+ <div id="shBld" hidden style="margin-top:12px"><h2 style="font-size:15px;margin:0 0 4px">Geschosse</h2><div class="row"><div><label for="shN">Geschosse über Gelände (EG + OG)</label><input id="shN" type="number" min="1" max="60" inputmode="numeric"></div><div><label for="shD">Dach</label><select id="shD"><option value="sattel">Satteldach</option><option value="flach">Flachdach</option></select></div></div>
+  <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);margin-top:8px"><input id="shK" type="checkbox" style="width:22px;min-height:22px"> Kellergeschoss</label>
+  <button class="pri" data-a="bld" style="margin-top:8px;width:100%">Geschosse übernehmen</button><p class="hint">Eigene Einträge bleiben in ihrem Geschoss. Entfällt ein Geschoss, bleiben seine Einträge an ihrer Stelle stehen.</p></div>
  <div class="dl"><button data-a="bg">Foto / Plan als Hintergrund</button><button data-a="unlock">Fixierungen lösen</button><button data-a="png">Als Bild (PNG) speichern</button><button data-a="live">Pegelwerte aktualisieren</button><button data-a="clr">Blatt leeren</button><button data-a="del" class="del">Blatt löschen</button><button data-a="close" class="ghost">Schließen</button></div>
  <p class="hint">Hintergrundbilder werden verkleinert gespeichert, belegen aber spürbar Speicher im Browser.</p><input id="bgFile" type="file" accept="image/*" hidden></dialog>
 <svg id="meas" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden"></svg>
@@ -319,6 +325,8 @@ button.dot.on{box-shadow:0 0 0 2px var(--tint)}
 <details><summary>Blätter und Vorlagen</summary><ul>
 <li><b>+ Blatt</b>: Lageplan, Grundriss, Gebäudeschnitt, Gebäude (Schnitt + Grundrisse je Geschoss), Straße/Kreuzung, Bahnstrecke, Fluss/Rhein, Wasserrettung Rhein.</li>
 <li><b>Wasserrettung Rhein:</b> Ereignis-km, Zeit seit Ereignis und Fließgeschwindigkeit eingeben, die Sektoren werden nach AEP berechnet. Aktuelle Pegelwerte kommen von PEGELONLINE. Die Wassertemperatur stammt vom Pegel Köln und ist nur ein Anhaltswert, die Fließgeschwindigkeit wird nicht gemessen.</li>
+<li><b>Reiter</b> unter der Kopfzeile: Tipp wechselt das Blatt, <b>+ Blatt</b> legt ein neues an.</li>
+<li><b>Gebäudeschnitt / Gebäude:</b> 1 bis 60 Geschosse. Nachträglich ändern über <b>Blatt … → Geschosse</b>; eigene Einträge bleiben in ihrem Geschoss.</li>
 <li><b>Blatt …</b>: umbenennen, Foto/Plan als Hintergrund, Pegelwerte aktualisieren, als Bild speichern, löschen.</li></ul></details>
 <details><summary>Reiter Personen</summary><ul>
 <li>Alle Personen der Lage mit Name, Geburtsdatum, Anschrift, Telefon, Sichtung, Transport und Bemerkung. Personen ohne Zeichen lassen sich zusätzlich anlegen.</li>
@@ -713,16 +721,19 @@ document.addEventListener('keydown',e=>{if(!$('s-map').classList.contains('on')|
  if((e.key==='Delete'||e.key==='Backspace')&&sel>=0){snap();items().splice(sel,1);sel=-1;save();render()}
  if(e.key==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();doUndo()}if(e.key==='Escape'){setTool('sel')}});
 // Blätter
-function renderSheets(){const l=sheets();if(shIdx>=l.length)shIdx=0;$('mSheet').innerHTML=l.map((s,i)=>`<option value="${i}"${i===shIdx?' selected':''}>${esc(s.name)}</option>`).join('')}
-function openSheet(i){shIdx=i;if(op())op().si=i;sel=-1;const s=sh();vb=s&&s.vb?{...s.vb}:{x:0,y:0,w:1600,h:1000};renderSheets();render();if(s&&!s.vb&&s.items.length)requestAnimationFrame(fit)}
+function renderSheets(){const l=sheets();if(shIdx>=l.length)shIdx=0;$('mSheet').innerHTML=l.map((s,i)=>`<option value="${i}"${i===shIdx?' selected':''}>${esc(s.name)}</option>`).join('');
+ $('shTabs').innerHTML=l.map((s,i)=>`<button role="tab" aria-selected="${i===shIdx}" class="${i===shIdx?'on':''}" data-sh="${i}" title="${esc(s.name)}">${esc(s.name)}</button>`).join('');$('shTabs').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+$('shTabs').onclick=e=>{const b=e.target.closest('[data-sh]');if(b&&+b.dataset.sh!==shIdx){if(items().some(x=>x.draft)&&typeof finishPoly==='function')finishPoly();openSheet(+b.dataset.sh)}};
+function openSheet(i){shIdx=i;if(op()){op().si=i;saveSoon()}sel=-1;const s=sh();vb=s&&s.vb?{...s.vb}:{x:0,y:0,w:1600,h:1000};renderSheets();render();if(s&&!s.vb&&s.items.length)requestAnimationFrame(fit)}
 $('mSheet').onchange=()=>openSheet(+$('mSheet').value);
 $('mNew').onclick=()=>{if(!need())return;$('nsName').value='';$('nsTpl').value='leer';$('nsSchnitt').hidden=true;$('dNew').showModal()};
 $('nsTpl').onchange=()=>{$('nsSchnitt').hidden=!['schnitt','schnittgr'].includes($('nsTpl').value);$('nsRhein').hidden=$('nsTpl').value!=='rheinbb';if(!$('nsRhein').hidden){rhPrev();liveShow();if(navigator.onLine!==false)liveRefresh()}if(!$('nsName').value||$('nsName').dataset.auto){$('nsName').value=$('nsTpl').selectedOptions[0].dataset.n;$('nsName').dataset.auto=1}};
 $('nsName').oninput=()=>delete $('nsName').dataset.auto;
-$('dNewF').onsubmit=e=>{e.preventDefault();const t=$('nsTpl').value;const items=TPL[t]();if(!items)return;const s={id:uid(),name:$('nsName').value.trim()||$('nsTpl').selectedOptions[0].dataset.n,items};sheets().push(s);undo=[];save();$('dNew').close();openSheet(sheets().length-1);requestAnimationFrame(fit)};
+$('dNewF').onsubmit=e=>{e.preventDefault();const t=$('nsTpl').value;const items=TPL[t]();if(!items)return;const s={id:uid(),name:$('nsName').value.trim()||$('nsTpl').selectedOptions[0].dataset.n,items};if(t==='schnitt'||t==='schnittgr')s.tpl={k:t,...schnittP()};sheets().push(s);undo=[];save();$('dNew').close();openSheet(sheets().length-1);requestAnimationFrame(fit)};
 $('dNewC').onclick=()=>$('dNew').close();
-$('mMore').onclick=()=>{if(!sh())return;$('shName').value=sh().name;$('dSheet').showModal()};
+$('mMore').onclick=()=>{if(!sh())return;$('shName').value=sh().name;const T=sh().tpl;$('shBld').hidden=!T;if(T){$('shN').value=T.n;$('shK').checked=!!T.kel;$('shD').value=T.dach||'sattel'}$('dSheet').showModal()};
 $('dSheet').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const s=sh();
+ if(a==='bld'&&s.tpl){const p={n:Math.max(1,Math.min(60,parseInt($('shN').value,10)||s.tpl.n)),kel:$('shK').checked,dach:$('shD').value};snap();const lost=rebuildBuilding(s,p);sel=-1;save();$('dSheet').close();render();fit();toast(`${p.n} Geschosse über Gelände${p.kel?' + KG':''}${p.dach==='sattel'?' + DG':''}`+(lost?` – ${lost} Einträge aus entfallenen Geschossen bleiben stehen`:''));return}
  if(a==='ren'){s.name=$('shName').value.trim()||s.name;save();renderSheets();$('dSheet').close()}
  if(a==='unlock'){snap();s.items.forEach(x=>delete x.lock);save();render();$('dSheet').close();toast('Fixierungen gelöst')}
  if(a==='bg')$('bgFile').click();
@@ -736,28 +747,40 @@ $('bgFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
  snap();const w=1600,h=r1(w*c.height/c.width);sh().items.unshift({t:'img',x:0,y:0,w,h,ar:c.height/c.width,src,lock:1});sel=-1;save();$('dSheet').close();render();fit();toast('Hintergrund eingefügt und fixiert')}catch(x){toast('Bild konnte nicht geladen werden')}};
 // Vorlagen
 const W_=(x1,y1,x2,y2,w=10)=>({t:'wall',x1,y1,x2,y2,w}),TX=(x,y,l,s=1)=>({t:'text',x,y,r:0,s,l,c:'k'}),LN=(k,pts)=>({t:'line',k,pts,c:'k',l:''});
+function schnittP(){return{n:Math.max(1,Math.min(60,parseInt($('nsN').value,10)||3)),kel:$('nsK').checked,dach:$('nsD').value}}
+const flName=k=>k<0?'KG':k===0?'EG':k+'. OG';
+function buildSchnitt(p){const {n,kel,dach}=p,H=120,x0=400,x1=1000,gy=700,it=[],top=gy-n*H,bot=kel?gy+H:gy;
+ it.push(LN('ground',[[100,gy],[x0,gy]]),LN('ground',[[x1,gy],[1500,gy]]));
+ it.push(W_(x0,bot,x0,top),W_(x1,bot,x1,top));
+ for(let k=kel?-1:0;k<=n;k++)it.push(W_(x0,gy-k*H,x1,gy-k*H,k===n&&dach==='sattel'?10:12));
+ it.push(W_(x0+180,bot,x0+180,top,6));
+ for(let k=kel?-1:0;k<n;k++){const yb=gy-k*H;it.unshift({t:'room',x:x0,y:yb-H,w:x1-x0,h:H,l:flName(k),ghost:1,lock:1,id:uid()})}
+ if(dach==='sattel')it.unshift({t:'room',x:x0,y:top-200,w:x1-x0,h:200,l:'DG',ghost:1,lock:1,id:uid()});
+ for(let k=kel?-1:0;k<n;k++){const yb=gy-k*H,yt=yb-H;it.push(LN('free',[[x0+20,yb-8],[x0+160,yt+12]]));it.push(TX(x1+30,yb-H/2+9,flName(k)))}
+ it.push(TX(x0+30,bot+40,'TR',.8));
+ if(dach==='sattel'){it.push(W_(x0-30,top+20,(x0+x1)/2,top-220,10),W_((x0+x1)/2,top-220,x1+30,top+20,10),TX(x1+30,top-60,'DG'))}else{it.push(W_(x0,top,x0,top-30,10),W_(x1,top,x1,top-30,10))}
+ it.forEach(x=>x.tp=1);return it}
+function buildSchnittGr(p){const it=buildSchnitt(p),lv=[];if(p.kel)lv.push(-1);for(let k=0;k<p.n;k++)lv.push(k);if(p.dach==='sattel')lv.push(p.n);
+ const PW=520,PH=340,GX=1650,DX=PW+80,DY=PH+90,base=700-PH;let maxRow=0;
+ for(const L of lv){const j=L+1,x=GX+(j%2)*DX,row=Math.floor(j/2),y=base-row*DY,name=L===p.n?'DG':flName(L);maxRow=Math.max(maxRow,row);
+  it.push({t:'room',x,y,w:PW,h:PH,l:name,lt:'Grundriss '+name,lp:'top',sw:10,floor:1,id:uid(),tp:1},{t:'room',x,y:y+PH-180,w:150,h:180,l:'TR '+name,lt:'TR',lp:'top',sw:6,id:uid(),tp:1},{t:'stair',x:x+46,y:y+PH-130,r:0,s:.72,tp:1});
+  if(name==='EG')it.push({t:'door',x:x+200,y:y+PH,r:0,s:1,f:1,tp:1},{...TX(x+190,y+PH+40,'Zugang',.8),tp:1})}
+ it.push({...TX(GX,base-maxRow*DY-50,'Grundrisse je Geschoss',1.1),tp:1});return it}
+// Geschosse nachträglich ändern: Vorlage neu aufbauen, eigene Elemente wandern mit ihrem Geschoss
+function itAnchor(x){return x.t==='wall'?{x:(x.x1+x.x2)/2,y:(x.y1+x.y2)/2}:x.t==='room'?{x:x.x+x.w/2,y:x.y+x.h/2}:(x.t==='line'||x.t==='poly')&&x.pts?.length?{x:x.pts[0][0],y:x.pts[0][1]}:{x:x.x,y:x.y}}
+function rebuildBuilding(s,p){const zk=z=>(z.ghost?'g':z.floor?'f':'r')+'|'+z.l,isZ=x=>x.tp&&x.t==='room'&&x.l;
+ const oldZ=s.items.filter(isZ),nu=(s.tpl.k==='schnittgr'?buildSchnittGr:buildSchnitt)(p),newZ=nu.filter(isZ),byKey=new Map(newZ.map(z=>[zk(z),z])),idMap=new Map();
+ for(const z of oldZ){const n=byKey.get(zk(z));if(n&&z.id)idMap.set(z.id,n.id)}
+ const users=s.items.filter(x=>!x.tp);let lost=0;
+ for(const u of users){const a=itAnchor(u),oz=oldZ.filter(z=>inside(z,a)).sort((m,n)=>m.w*m.h-n.w*n.h)[0];if(!oz)continue;const nz=byKey.get(zk(oz));
+  if(nz){const dx=nz.x-oz.x,dy=nz.y-oz.y;if(dx||dy)shift(u,JSON.parse(JSON.stringify(u)),dx,dy)}else lost++}
+ for(const u of users){if(u.v&&idMap.has(u.v))u.v=idMap.get(u.v);else if(u.v&&oldZ.some(z=>z.id===u.v)){delete u.v;delete u.va}}
+ s.items=[...nu,...users];for(const u of users)if(isP(u)&&(u.va||!u.v))autoAssign(u,s.items);s.tpl={...s.tpl,...p};return lost}
 const TPL={
  leer:()=>[],
  grundriss:()=>[W_(300,200,1100,200),W_(1100,200,1100,700),W_(1100,700,300,700),W_(300,700,300,200),{t:'room',x:300,y:200,w:180,h:260,l:'TR',sw:6},{t:'stair',x:340,y:240,r:0,s:1},{t:'door',x:360,y:700,r:0,s:1,f:1},TX(300,170,'Geschoss: EG'),TX(345,750,'Zugang',.8)],
- schnitt:()=>{const n=Math.max(1,Math.min(12,+$('nsN').value||2)),kel=$('nsK').checked,dach=$('nsD').value,H=120,x0=400,x1=1000,gy=700,it=[],top=gy-n*H,bot=kel?gy+H:gy;
-  it.push(LN('ground',[[100,gy],[x0,gy]]),LN('ground',[[x1,gy],[1500,gy]]));
-  it.push(W_(x0,bot,x0,top),W_(x1,bot,x1,top));
-  for(let k=kel?-1:0;k<=n;k++)it.push(W_(x0,gy-k*H,x1,gy-k*H,k===n&&dach==='sattel'?10:12));
-  it.push(W_(x0+180,bot,x0+180,top,6));
-  for(let k=kel?-1:0;k<n;k++){const yb=gy-k*H;it.unshift({t:'room',x:x0,y:yb-H,w:x1-x0,h:H,l:k<0?'KG':k===0?'EG':k+'. OG',ghost:1,lock:1,id:uid()})}
-  if(dach==='sattel')it.unshift({t:'room',x:x0,y:top-200,w:x1-x0,h:200,l:'DG',ghost:1,lock:1,id:uid()});
-  for(let k=kel?-1:0;k<n;k++){const yb=gy-k*H,yt=yb-H;it.push(LN('free',[[x0+20,yb-8],[x0+160,yt+12]]));it.push(TX(x1+30,yb-H/2+9,k<0?'KG':k===0?'EG':k+'. OG'))}
-  it.push(TX(x0+30,bot+40,'TR',.8));
-  if(dach==='sattel'){it.push(W_(x0-30,top+20,(x0+x1)/2,top-220,10),W_((x0+x1)/2,top-220,x1+30,top+20,10),TX(x1+30,top-60,'DG'))}else{it.push(W_(x0,top,x0,top-30,10),W_(x1,top,x1,top-30,10))}
-  return it},
- schnittgr:()=>{const it=TPL.schnitt(),n=Math.max(1,Math.min(12,+$('nsN').value||2)),kel=$('nsK').checked,dach=$('nsD').value;
-  const fl=[];if(dach==='sattel')fl.push('DG');for(let k=n-1;k>=0;k--)fl.push(k===0?'EG':k+'. OG');if(kel)fl.push('KG');
-  const PW=520,PH=340,GX=1650,GY=40,DX=PW+80,DY=PH+90,cols=fl.length>4?2:1;
-  it.push(TX(GX,GY-50,'Grundrisse je Geschoss',1.1));
-  fl.forEach((name,i)=>{const x=GX+(i%cols)*DX,y=GY+Math.floor(i/cols)*DY;
-   it.push({t:'room',x,y,w:PW,h:PH,l:name,lt:'Grundriss '+name,lp:'top',sw:10,floor:1,id:uid()},{t:'room',x,y:y+PH-180,w:150,h:180,l:'TR '+name,lt:'TR',lp:'top',sw:6},{t:'stair',x:x+46,y:y+PH-130,r:0,s:.72});
-   if(name==='EG')it.push({t:'door',x:x+200,y:y+PH,r:0,s:1,f:1},TX(x+190,y+PH+40,'Zugang',.8))});
-  return it},
+ schnitt:()=>buildSchnitt(schnittP()),
+ schnittgr:()=>buildSchnittGr(schnittP()),
  strasse:()=>[LN('edge',[[0,360],[1600,360]]),LN('edge',[[0,640],[1600,640]]),LN('center',[[0,500],[1600,500]]),TX(30,330,'Straße / km',.9)],
  bahn:()=>[LN('rail',[[0,420],[2600,420]]),LN('rail',[[0,580],[2600,580]]),TX(30,350,'Gleis 1',.9),TX(30,680,'Gleis 2',.9),
   {t:'obj',k:'lok',x:480,y:420,s:1,r:0,l:'Lok',id:uid()},{t:'obj',k:'wagen',x:1400,y:420,s:1,r:0,l:'Wagen 1',id:uid()},
