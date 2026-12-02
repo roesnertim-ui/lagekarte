@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob: https://www.pegelonline.wsv.de; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#16191c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -258,7 +260,24 @@ const hm=d=>p2(d.getHours())+':'+p2(d.getMinutes());
 const dt=d=>p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()+' '+hm(d);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let db={cur:null,docs:{}};
-try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
+// Eingangsprüfung für gespeicherte und importierte Lagen: Werte, die ungefiltert ins SVG gehen, auf Zahl, Kennung, Farbe oder Bilddaten begrenzen.
+const SAFE_ID=/^[\w-]{1,64}$/,SAFE_COL=/^#[0-9a-f]{3,8}$/i,SAFE_IMG=/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const S_NUM=['x','y','x1','y1','x2','y2','w','h','r','s','sw','op','f','ar'],S_ID=['t','k','c','a','zk','sh','lp','id','v','m'];
+function sanItem(it){if(!it||typeof it!=='object'||Array.isArray(it))return null;
+ for(const k of S_NUM)if(k in it){const v=+it[k];it[k]=Number.isFinite(v)?v:0}
+ for(const k of S_ID)if(k in it&&!(typeof it[k]==='string'&&(SAFE_ID.test(it[k])||(k==='m'&&/^[?!]$/.test(it[k])))))delete it[k];
+ if('fc' in it&&!SAFE_COL.test(String(it.fc)))delete it.fc;
+ if('src' in it&&!(typeof it.src==='string'&&SAFE_IMG.test(it.src)))return null;
+ if('pts' in it)it.pts=Array.isArray(it.pts)?it.pts.filter(q=>Array.isArray(q)).map(q=>[+q[0]||0,+q[1]||0]):[];
+ if(it.t==='line'&&!(it.pts&&it.pts.length))return null;
+ if('ph' in it)it.ph=Array.isArray(it.ph)?it.ph.filter(p=>p&&SAFE_ID.test(String(p.id))).map(p=>({id:String(p.id),t:+p.t||0,cap:String(p.cap??'')})):[];
+ return it}
+function sanDoc(d){if(!d||typeof d!=='object')return null;d.maps=Array.isArray(d.maps)?d.maps.filter(m=>m&&typeof m==='object'):[];
+ for(const m of d.maps){m.items=Array.isArray(m.items)?m.items.map(sanItem).filter(Boolean):[];if(m.id!=null&&!SAFE_ID.test(String(m.id)))m.id=uid()}return d}
+function sanDb(x){const o={cur:null,docs:{}};if(!x||typeof x!=='object'||!x.docs||typeof x.docs!=='object')return o;
+ for(const k of Object.keys(x.docs)){if(!SAFE_ID.test(k))continue;const d=sanDoc(x.docs[k]);if(d){d.id=k;o.docs[k]=d}}
+ o.cur=SAFE_ID.test(String(x.cur))&&o.docs[x.cur]?x.cur:null;return o}
+try{db=sanDb(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Speichern fehlgeschlagen – Speicher voll oder gesperrt')}};
 const op=()=>db.docs[db.cur];
 function toast(t){const d=document.createElement('div');d.textContent=t;$('toast').append(d);setTimeout(()=>d.remove(),3500)}
@@ -642,7 +661,7 @@ $('dSheet').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const s=sh();
  if(a==='clr'&&confirm('Alle Elemente dieses Blatts löschen?')){snap();s.items=[];sel=-1;save();render();$('dSheet').close()}
  if(a==='del'&&confirm('Blatt „'+s.name+'“ löschen?')){sheets().splice(shIdx,1);if(!sheets().length)sheets();save();$('dSheet').close();openSheet(0)}
  if(a==='close')$('dSheet').close()};
-$('bgFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const u=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});
+$('bgFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!/^image\//.test(f.type))return toast('Bitte eine Bilddatei wählen');try{const u=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});
  const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const src=c.toDataURL('image/jpeg',.72);
  snap();const w=1600,h=r1(w*c.height/c.width);sh().items.unshift({t:'img',x:0,y:0,w,h,ar:c.height/c.width,src,lock:1});sel=-1;save();$('dSheet').close();render();fit();toast('Hintergrund eingefügt und fixiert')}catch(x){toast('Bild konnte nicht geladen werden')}};
 // Vorlagen
@@ -839,7 +858,7 @@ async function phRender(){phUrls.forEach(URL.revokeObjectURL);phUrls=[];const L=
  for(const [j,p] of L.entries()){let u='';try{const b=await PDB.get(p.id);if(b){u=URL.createObjectURL(b);phUrls.push(u)}}catch(e){}
   parts.push(`<div class="phc"><button class="phimg" data-big="${j}">${u?`<img src="${u}" alt="Foto ${j+1}">`:'<span class="hint">fehlt</span>'}</button><div class="hint">${tStr(p.t)}</div><input data-cap="${j}" value="${esc(p.cap||'')}" placeholder="Bildunterschrift"><button class="sm ghost del" data-pdel="${j}">Löschen</button></div>`)}
  $('phGrid').innerHTML=parts.join('')||'<p class="empty">Noch keine Fotos.</p>'}
-$('phAdd').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||!phIt)return;snap();phIt.ph=phIt.ph||[];
+$('phAdd').onchange=async e=>{const fs=[...e.target.files].filter(f=>/^image\//.test(f.type));e.target.value='';if(!fs.length||!phIt)return;snap();phIt.ph=phIt.ph||[];
  for(const f of fs){try{const b=await imgToJpeg(f);const id='ph_'+uid();await PDB.put(id,b);phIt.ph.push({id,t:Date.now(),cap:''})}catch(x){toast('Foto konnte nicht gespeichert werden')}}
  save();renderMap();renderProps();phRender()};
 $('phGrid').oninput=e=>{const j=e.target.dataset.cap;if(j!==undefined){phIt.ph[+j].cap=e.target.value;saveSoon()}};
@@ -933,7 +952,7 @@ $('docs').onclick=e=>{const t=e.target;if(t.dataset.op){$('dDocs').close();openD
 $('docNew').onclick=()=>{$('dDocs').close();openDoc(newDoc().id);$('docName').select()};
 $('docExp').onclick=async()=>{const photos={};for(const d of Object.values(db.docs))for(const m of d.maps||[])for(const x of m.items)for(const p of x.ph||[]){const b=await PDB.get(p.id).catch(()=>null);if(b)photos[p.id]=await blobToDataURL(b)}
  dl('Lagekarte_Sicherung_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({...db,photos}),'application/json')};
-$('docImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d.docs)throw 0;let n=0;for(const k in d.docs){if(!db.docs[k]||confirm('Lage „'+(d.docs[k].name||k)+'“ existiert bereits. Überschreiben?')){db.docs[k]=d.docs[k];n++}}for(const [id,u] of Object.entries(d.photos||{})){try{await PDB.put(id,await (await fetch(u)).blob())}catch(x){}}save();renderDocs();toast(n+' Lagen importiert')}catch(x){toast('Datei ist keine gültige Sicherung')}};
+$('docImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>500*1024*1024)return toast('Datei zu groß für eine Sicherung');try{const raw=JSON.parse(await f.text());if(!raw||!raw.docs)throw 0;const d=sanDb(raw);let n=0;for(const k of Object.keys(d.docs)){if(!db.docs[k]||confirm('Lage „'+(d.docs[k].name||k)+'“ existiert bereits. Überschreiben?')){db.docs[k]=d.docs[k];n++}}const ph=raw.photos&&typeof raw.photos==='object'?raw.photos:{};for(const id of Object.keys(ph)){const u=ph[id];if(!SAFE_ID.test(id)||typeof u!=='string'||!SAFE_IMG.test(u))continue;try{const b=await (await fetch(u)).blob();if(b.type.startsWith('image/'))await PDB.put(id,b)}catch(x){}}save();renderDocs();toast(n+' Lagen importiert')}catch(x){toast('Datei ist keine gültige Sicherung')}};
 function ggList(m){const U=m.items.filter(x=>x.t==='obj'&&x.k==='untafel');if(!U.length)return'';return `<h2>Gefahrgut (Warntafeln)</h2><table><tr><th>Fahrzeug / Schiff</th><th>Nr. zur Kennzeichnung der Gefahr</th><th>UN-Nummer</th><th>Stoff</th></tr>${U.map(u=>{const V=u.v?m.items.find(x=>x.id===u.v):null;return `<tr><td>${esc(V?tgName(V):'–')}</td><td>${esc(u.gn||'')}</td><td>${esc(u.un||'')}</td><td>${esc(u.stoff||'')}</td></tr>`}).join('')}</table>`}
 function vehList(m){const P=m.items.filter(isP);if(!P.length||!P.some(p=>p.v||p.vt))return'';const T=targets(m.items);
  const pd=p=>esc(SYM[p.k].n+(p.n?' ×'+p.n:'')+(p.m?' '+p.m:'')+(p.l?' – '+p.l:''));const used=new Set();
