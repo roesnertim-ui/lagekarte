@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16191c">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lagekarte">
@@ -139,6 +140,94 @@ main.lk{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%
 #props>.hint:only-child{font-size:12px}
 dialog{max-height:88vh;overflow:auto;overscroll-behavior:contain}
 }
+
+/* ===== iPadOS Human Interface Guidelines: Farben, Typografie, Bedienelemente ===== */
+:root{--bg:#F2F2F7;--panel:#FFFFFF;--line:#C6C6C8;--ink:#000000;--mute:#6C6C70;--red:#FF3B30;--amber:#FF9500;--ok:#34C759;--blue:#007AFF;--btn:rgba(118,118,128,.12);--inp:rgba(118,118,128,.12);
+ --sep:rgba(60,60,67,.29);--tint:var(--blue);--tintbg:rgba(0,122,255,.14);--mat:rgba(249,249,249,.86);--matb:rgba(255,255,255,.80);--shadow:0 6px 24px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#000000;--panel:#1C1C1E;--line:#38383A;--ink:#FFFFFF;--mute:#98989F;--red:#FF453A;--amber:#FF9F0A;--ok:#30D158;--blue:#0A84FF;--btn:rgba(118,118,128,.24);--inp:rgba(118,118,128,.24);
+ --sep:rgba(84,84,88,.65);--tintbg:rgba(10,132,255,.22);--mat:rgba(30,30,30,.82);--matb:rgba(44,44,46,.82);--shadow:0 6px 24px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.4)}}
+@media screen{
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;font-size:17px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+/* Navigationsleiste */
+header.lk{background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);padding:calc(6px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left));gap:10px}
+header.lk h1{font-size:17px;font-weight:600;letter-spacing:-.02em}
+header.lk input#docName{background:transparent;border:0;font-size:17px;font-weight:600;min-height:44px;padding:0 10px;border-radius:10px}
+header.lk input#docName:focus{background:var(--inp)}
+header.lk>button{background:transparent;color:var(--tint);font-size:17px;font-weight:400;padding:0 10px;min-height:44px}
+#helpBtn{width:44px;padding:0;border-radius:50%;font-weight:600}
+/* Segment-Umschalter Karte / Personen */
+.tabs{background:var(--btn);border-radius:9px;padding:2px;gap:0}
+.tabs button{background:transparent;color:var(--ink);font-size:15px;font-weight:500;min-height:36px;padding:0 16px;border-radius:7px}
+.tabs button.on{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){.tabs button.on{background:#636366}}
+/* Knöpfe: grau (Standard), gefüllt (primär), schlicht (ghost), destruktiv */
+button,.btn{border:0;border-radius:10px;background:var(--btn);color:var(--tint);font:600 15px/1.2 inherit;min-height:44px;padding:8px 14px;transition:opacity .15s}
+button:active,.btn:active{opacity:.55}
+button.pri,.btn.pri{background:var(--tint)!important;color:#fff!important}
+button.ghost{background:transparent}
+button.del,.del{color:var(--red)!important}
+button:disabled{opacity:.35}
+button.sm{min-height:44px;font-size:15px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;box-shadow:0 0 0 3px var(--tintbg),0 0 0 1px var(--tint)}
+/* Textfelder */
+input,select,textarea{border:0;border-radius:10px;background:var(--inp);color:var(--ink);font-size:17px;min-height:44px;padding:10px 12px}
+select{-webkit-appearance:none;appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+label{font-size:13px;color:var(--mute);font-weight:400}
+input[type=checkbox]{accent-color:var(--tint)}
+/* Inhaltsbereich */
+main.lk{padding:8px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+.mapcard{background:transparent;border:0;padding:0}
+.mbar{gap:8px;margin-bottom:8px}.mbar select{font-weight:600;background-color:var(--panel)}
+.mbar button{background:var(--panel)}
+/* Werkzeugpalette */
+.tools{background:var(--panel);border-radius:14px;box-shadow:var(--shadow);padding:4px 6px;gap:0;margin-bottom:8px;align-items:center}
+.tg{border:0;background:transparent;padding:0 4px;border-radius:0}
+.tg+.tg{border-left:.5px solid var(--sep)}
+.tgl{display:none}
+.tb{background:transparent;color:var(--ink);min-width:56px;min-height:56px;border-radius:12px;font:500 11px/1.15 inherit;gap:3px}
+.tools .tb.on{background:var(--tintbg);color:var(--tint)}
+.tb.ico{min-width:52px}.tb.ico img{border-radius:8px}
+.tb.ico.on{outline:2px solid var(--tint);outline-offset:-2px;background:var(--tintbg)}
+button.dot{width:30px;min-width:30px;height:30px;min-height:30px;border-radius:50%;margin:7px;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+button.dot.on{outline:0;box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--tint)}
+/* Karte */
+#map{border:0;border-radius:14px;box-shadow:var(--shadow)}
+.zoom{right:12px;top:12px;gap:0;background:var(--matb);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.zoom button{background:transparent!important;color:var(--ink)!important;border:0;border-radius:0;box-shadow:none;width:48px;min-height:48px;font-size:21px}
+.zoom button+button{border-top:.5px solid var(--sep)}
+.zoom button.on{color:var(--tint)!important}
+/* Eigenschaftsfeld (Inspektor) */
+#props{background:var(--matb)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:0;border-radius:16px;box-shadow:var(--shadow);padding:8px 10px;gap:8px}
+#props:has(>.hint:only-child){box-shadow:none;border-radius:12px;padding:4px 10px}
+#props .pn{font-size:15px;font-weight:600}
+#props input:not([type=range]){background:var(--inp)}
+.props input[type=range]{accent-color:var(--tint)}
+/* Dialoge als Sheets */
+dialog{border:0;border-radius:14px;background:var(--panel);box-shadow:0 20px 60px rgba(0,0,0,.3);padding:18px 20px}
+dialog::backdrop{background:rgba(0,0,0,.32)}
+dialog h2{font-size:17px;font-weight:600}
+.pal button{background:var(--btn);color:var(--ink);border-radius:12px}
+#dPal h3{font-size:13px;font-weight:400;text-transform:none;color:var(--mute)}
+/* Meldungen (HUD) */
+#toast div{background:rgba(30,30,30,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:999px;padding:12px 20px;font-size:15px;box-shadow:var(--shadow)}
+/* Personenliste: inset gruppiert */
+.pbar button{background:var(--panel)}.pbar button.pri{background:var(--tint)}
+.pcard{border:0;border-left:5px solid var(--line);border-radius:12px;box-shadow:none;padding:12px 14px;margin-bottom:12px}
+.phead img{border-radius:8px}
+.pgrid label{font-size:13px}
+/* Hilfe: folgt der eingestellten Textgröße (Dynamic Type) */
+.help{font:-apple-system-body}
+.help details{border-bottom:.5px solid var(--sep)}
+.hint{color:var(--mute)}
+.tag{border-radius:999px}
+#props button{min-height:44px!important;min-width:44px}
+#props select,#props input:not([type=range]),.grp input,.props input{min-height:44px!important}
+#props input[type=range]{min-height:44px}
+button.dot{width:44px;min-width:44px;height:44px;min-height:44px;margin:0;border:8px solid transparent!important;background-clip:content-box!important;box-shadow:none;padding:0}
+button.dot.on{box-shadow:0 0 0 2px var(--tint)}
+.tools button.dot,#props button.dot{padding:0!important;border-radius:50%}
+.props button.on,#props button.on{background:var(--tint)!important;color:#fff!important}
+}
 </style>
 </head>
 <body>
@@ -146,8 +235,8 @@ dialog{max-height:88vh;overflow:auto;overscroll-behavior:contain}
  <h1>Lagekarte</h1>
  <span class="tabs"><button class="sm on" id="tabMap">Karte</button><button class="sm" id="tabPers">Personen<span id="tabPersN"></span></button></span>
  <input id="docName" aria-label="Name der Lage" placeholder="Name der Lage">
- <button class="sm" id="docMenu">Lagen …</button>
- <button class="sm" id="docPrint">Drucken / PDF</button>
+ <button class="sm" id="docMenu">Lagen</button>
+ <button class="sm" id="docPrint">Drucken</button>
  <button class="sm" id="helpBtn" aria-label="Hilfe" title="Hilfe">?</button>
 </header>
 <main class="lk">
@@ -235,8 +324,8 @@ dialog{max-height:88vh;overflow:auto;overscroll-behavior:contain}
 <li>Alle Personen der Lage mit Name, Geburtsdatum, Anschrift, Telefon, Sichtung, Transport und Bemerkung. Personen ohne Zeichen lassen sich zusätzlich anlegen.</li>
 <li><b>Ausweis scannen:</b> erst die Vorderseite (Name, Geburtsdatum), dann die Rückseite (Anschrift). Die maschinenlesbare Zone prüft das Geburtsdatum. Die Auswertung läuft nur auf dem Gerät, Fotos werden nicht gespeichert. Nur mit Einverständnis der Person verwenden.</li></ul></details>
 <details><summary>Drucken, Sichern, Offline</summary><ul>
-<li><b>Drucken / PDF</b>: alle Blätter, Fotos, Gefahrgut- und Zuordnungstabellen sowie die Personenliste. Die Personenliste lässt sich auch einzeln drucken.</li>
-<li>Alle Daten liegen <b>nur auf diesem Gerät</b>. Über <b>Lagen … → Sicherung exportieren</b> sichern. Nach Einsatzende Lage löschen.</li>
+<li><b>Drucken</b>: alle Blätter, Fotos, Gefahrgut- und Zuordnungstabellen sowie die Personenliste. Die Personenliste lässt sich auch einzeln drucken.</li>
+<li>Alle Daten liegen <b>nur auf diesem Gerät</b>. Über <b>Lagen → Sicherung exportieren</b> sichern. Nach Einsatzende Lage löschen.</li>
 <li>Installation: in Safari <b>Teilen → Zum Home-Bildschirm</b>. Nach dem ersten Start mit Internet läuft die App offline.</li>
 <li>Update: App mit Internet öffnen, schließen und neu öffnen.</li></ul></details>
 <details><summary>Hinweise</summary><ul>
