@@ -73,48 +73,51 @@ def garland():
     pts=' '.join(f'{x},{4+10*math.sin(math.pi*x/300):.1f}' for x in range(0,301,10))
     bb=''.join(f'<line x1="{x}" y1="{4+10*math.sin(math.pi*x/300):.1f}" x2="{x}" y2="{11+10*math.sin(math.pi*x/300):.1f}" stroke="{GOLD}" stroke-width=".6"/><circle cx="{x}" cy="{14+10*math.sin(math.pi*x/300):.1f}" r="2.6" fill="{c}" stroke="#fff" stroke-width=".5"/>' for x,c in [(40,RED),(95,GOLD),(150,RED),(205,GOLD),(260,RED)])
     return f'<svg class="gar" viewBox="0 0 300 22" preserveAspectRatio="none"><polyline points="{pts}" fill="none" stroke="#173f27" stroke-width="5.5" stroke-linecap="round"/><polyline points="{pts}" fill="none" stroke="#2f7a46" stroke-width="4" stroke-dasharray="1.2 1.6" stroke-linecap="round"/>{bb}</svg>'
-def photo(f,pos): return f'<img class="ph" src="img/{f}.jpg" style="object-position:{pos}">'+garland()
+def photo(f,pos): return f'<img class="ph" src="img/{f}.jpg">'
 S=[
-("Schängelbrunnen","Schängelbrunnen Koblenz","Rathaushof, mitten im Weihnachtsmarkt","ca. 10 Min.","Der Koblenzer Lausbub spuckt ab und zu Wasser – Abstand halten! Im Winter kann der Brunnen abgestellt sein.",photo('schaengelbrunnen','40% 62%')),
+("Schängelbrunnen","Schängelbrunnen Koblenz","Rathaushof, am Weihnachtsmarkt","ca. 10 Min.","Der Koblenzer Lausbub spuckt ab und zu Wasser – Abstand halten! Im Winter kann der Brunnen abgestellt sein.",photo('schaengelbrunnen','40% 62%')),
 ("Liebfrauenkirche","Liebfrauenkirche Koblenz","Höchster Punkt der Altstadt","ca. 10–15 Min.","Erkennbar an den barocken Zwiebeltürmen. Drinnen ruhig und warm – ideal für eine kleine Pause.",photo('liebfrauenkirche','50% 25%')),
 ("Basilika St. Kastor","Basilika St. Kastor Koblenz","Kastorhof, nahe Rheinufer","ca. 15 Min.","Älteste erhaltene Kirche der Stadt, geweiht 836. Davor der Kastorbrunnen mit napoleonischer Inschrift.",photo('st_kastor','50% 0%')),
 ("Deutsches Eck","Deutsches Eck Koblenz","Mündung der Mosel in den Rhein","ca. 15–20 Min.","Reiterstandbild Kaiser Wilhelms I. Der Platz ist eben, das Denkmal nur über Treppen erreichbar.",photo('deutsches_eck','50% 60%')),
-("Seilbahn zur Festung","Seilbahn Koblenz Talstation","Talstation am Rheinufer bei St. Kastor","ca. 10–15 Min.","Über den Rhein hinauf zur Festung Ehrenbreitstein mit Blick aufs Deutsche Eck. Winter-Betriebszeiten vorher prüfen.",photo('seilbahn','50% 55%')),
 ]
 cards=[]
 for i,(n,q,o,w,t,img) in enumerate(S,1):
     url="https://www.google.com/maps/search/?api=1&query="+urllib.parse.quote_plus(q)
     qr=segno.make(url,error='m').svg_inline(scale=4,border=0,dark=NAVY)
-    cards.append(f'''<div class="card"><div class="img">{img}<div class="num">{i}</div></div><div class="body"><h2>{html.escape(n)}</h2>
-<div class="ort">{html.escape(o)} · <b>{w if "Markt" in w else w+" zu Fuß"}</b></div><div class="row"><p>{html.escape(t)}</p><div class="qr">{qr}<span>Infos &amp; Route</span></div></div></div></div>''')
-cards.append(f'''<div class="card meet"><div class="img">{tree}</div><div class="body"><h2>Treffpunkt &amp; Kontakt</h2>
-<div class="line"><span>Treffpunkt</span><i></i></div><div class="line"><span>Uhrzeit</span><i></i></div><div class="line"><span>Telefon</span><i></i></div></div></div>''')
+    cards.append(f'''<div class="card"><div class="img">{img}</div><div class="body"><div class="bt"><h2><span class="num">{i}</span>{html.escape(n)}</h2>
+<div class="ort">{html.escape(o)}<br><b>{w} zu Fuß</b></div><p>{html.escape(t)}</p></div><div class="qr">{qr}<span>Infos &amp; Route</span></div></div></div>''')
+meet=f'''<div class="meet"><div class="tree">{tree}</div><div class="mf"><h2>Treffpunkt &amp; Kontakt</h2><div class="lines"><div class="line"><span>Treffpunkt</span><i></i></div><div class="line"><span>Uhrzeit</span><i></i></div><div class="line"><span>Telefon</span><i></i></div></div></div></div>'''
 def flake(x,y,s,o):
     return f'<svg class="fl" style="left:{x}mm;top:{y}mm;width:{s}mm;opacity:{o}" viewBox="-10 -10 20 20"><g stroke="#c9d6e4" stroke-width="1.3" stroke-linecap="round">'+''.join(f'<g transform="rotate({a})"><line y1="0" y2="-9"/><line x1="0" y1="-5" x2="-3" y2="-8"/><line x1="0" y1="-5" x2="3" y2="-8"/></g>' for a in range(0,360,60))+'</g></svg>'
 lights=''.join(f'<circle cx="{10+i*20}" cy="{6+14*(1-((i*20-100)/100)**2)*0.9:.1f}" r="3.2" fill="{["#f2b84b","#e24a4a","#7fd08a","#ffffff"][i%4]}"/>' for i in range(11))
 head=f'''<header><svg class="lights" viewBox="0 0 220 26" preserveAspectRatio="none"><path d="M10 6 Q110 33 210 6" fill="none" stroke="#5d6f8d" stroke-width=".8"/>{lights}</svg>
 {flake(170,10,12,.5)}{flake(186,26,7,.4)}{flake(14,30,8,.35)}
 <div class="kick">Gruppenausflug · Hufeland-Klinik Bad Ems</div><h1>Weihnachtliches Koblenz</h1>
-<div class="sub">Fünf Sehenswürdigkeiten rund um den Weihnachtsmarkt</div></header>
-<div class="how"><b>Start: Kurfürstliches Schloss</b> – alle Gehzeiten ab dort.<br><b>So geht’s:</b> Handykamera auf den QR-Code richten und Link antippen – Google Maps zeigt Infos, Fotos und über <b>„Route“</b> den Fußweg.</div>'''
+<div class="sub">Vier Sehenswürdigkeiten rund um den Weihnachtsmarkt</div></header>
+<div class="how"><b>Start: Kurfürstliches Schloss</b> (Gehzeiten ab dort)<br>QR-Code mit der Handykamera scannen – Google Maps zeigt Infos, Fotos und über <b>„Route“</b> den Fußweg.</div>'''
 css=f'''@page{{size:A4;margin:0}}*{{box-sizing:border-box}}body{{margin:0;font-family:Inter,sans-serif;color:{NAVY}}}
 .page{{width:210mm;height:297mm;background:#fbf6ec;position:relative;overflow:hidden}}
-header{{background:linear-gradient(180deg,#0d1a2e,#1d3354);color:#fff;padding:13mm 14mm 6mm;position:relative;text-align:center}}
+header{{background:linear-gradient(180deg,#0d1a2e,#1d3354);color:#fff;padding:11mm 14mm 3.5mm;position:relative;text-align:center}}
 .lights{{position:absolute;left:0;top:0;width:210mm;height:13mm}}.fl{{position:absolute}}
 .kick{{font-size:8.5pt;letter-spacing:.14em;text-transform:uppercase;color:{GOLD};font-weight:600}}
-h1{{font-family:Caladea,serif;font-size:31pt;margin:1mm 0 0;font-weight:700;letter-spacing:.01em}}
+h1{{font-family:Caladea,serif;font-size:29pt;margin:1mm 0 0;font-weight:700;letter-spacing:.01em}}
 .sub{{font-family:Caladea,serif;font-style:italic;font-size:13.5pt;color:{CREAM}}}
-.how{{margin:4mm 14mm 0;font-size:9.5pt;line-height:1.35;text-align:center;border-bottom:1.5px dashed {RED};padding-bottom:3mm}}
-.grid{{display:grid;grid-template-columns:1fr 1fr;gap:4mm;padding:4mm 14mm 0}}
-.card{{background:#fff;border-radius:3mm;overflow:hidden;box-shadow:0 .4mm 1.2mm rgba(20,35,59,.18);height:68mm;display:flex;flex-direction:column}}
-.img{{height:28.5mm;position:relative}}.img>svg{{width:100%;height:100%;display:block}}.img .ph{{width:100%;height:100%;object-fit:cover;display:block}}.img svg.gar{{position:absolute;left:0;top:0;width:100%;height:5mm}}.credits{{font-size:5.8pt;color:#8a929b;margin-top:1mm}}
-.num{{position:absolute;left:3mm;top:auto;bottom:2.5mm;width:8mm;height:8mm;border-radius:50%;background:{RED};color:#fff;font-weight:700;font-size:11pt;display:flex;align-items:center;justify-content:center;border:.5mm solid {GOLD}}}
-.body{{padding:2.4mm 3.5mm 2.5mm;flex:1;display:flex;flex-direction:column}}
+.how{{margin:3mm 14mm 0;font-size:9.5pt;line-height:1.35;text-align:center;border-bottom:1.5px dashed {RED};padding-bottom:3mm}}
+.grid{{display:grid;grid-template-columns:1fr 1fr;gap:4mm;padding:3mm 19mm 0;align-items:start}}
+.card{{background:#fff;border-radius:3mm;overflow:hidden;box-shadow:0 .4mm 1.2mm rgba(20,35,59,.18);display:flex;flex-direction:column}}
+.img{{position:relative;line-height:0;border-bottom:1.2mm solid {RED}}}.img>svg{{width:100%;height:100%;display:block}}.img .ph{{width:100%;height:auto;display:block}}.img svg.gar{{position:absolute;left:0;top:0;width:100%;height:5mm}}.credits{{font-size:5.8pt;color:#8a929b;margin-top:1mm}}
+.num{{display:inline-flex;vertical-align:-1mm;margin-right:2mm;width:7mm;height:7mm;border-radius:50%;background:{RED};color:#fff;font-weight:700;font-size:10pt;font-family:Inter,sans-serif;align-items:center;justify-content:center;border:.5mm solid {GOLD}}}
+.body{{padding:2.5mm 3mm 2.5mm 3.5mm;flex:1;display:flex;gap:3mm;align-items:flex-start}}.bt{{flex:1}}
 h2{{font-family:Caladea,serif;color:{RED};font-size:14pt;margin:0;line-height:1.1}}
 .ort{{font-size:8pt;color:#5a6470;margin:.6mm 0 1.4mm}}.ort b{{color:{GREEN}}}
-.row{{display:flex;gap:3mm;align-items:flex-end;flex:1}}p{{font-size:9.3pt;line-height:1.33;margin:0;flex:1;align-self:flex-start}}
-.qr{{flex:0 0 23mm;text-align:center}}.qr svg{{width:22mm;height:22mm;display:block;margin:0 auto}}.qr span{{font-size:6.8pt;color:#5a6470}}
+.row{{display:flex;gap:3mm;align-items:flex-end;flex:1}}p{{font-size:9.3pt;line-height:1.3;margin:0}}
+.qr{{flex:0 0 22mm;margin-top:.5mm;text-align:center}}.qr svg{{width:22mm;height:22mm;display:block;margin:0 auto}}.qr span{{font-size:6.8pt;color:#5a6470}}
 .meet .body{{justify-content:space-around}}.line{{display:flex;align-items:flex-end;gap:2mm;font-size:10pt}}.line i{{flex:1;border-bottom:1px solid {NAVY};height:5mm}}
-footer{{position:absolute;bottom:3.5mm;left:14mm;right:14mm;text-align:center;font-size:8pt;color:#5a6470;line-height:1.4}}footer b{{color:{RED}}}'''
-foot='<footer>Gehzeiten grob geschätzt, in ruhigem Tempo ggf. länger · Kopfsteinpflaster – festes Schuhwerk, ggf. Gehhilfe<br>Bei Unwohlsein Begleitung anrufen · Notruf <b>112</b> · Angaben ohne Gewähr<div class="credits">Fotos (zugeschnitten), Wikimedia Commons: Rolf Kranz, CC BY-SA 4.0 (1) · Yair-haklai, CC BY-SA 4.0 (2) · Holger Weinandt, CC BY-SA 3.0 DE (3, 4) · Mathieu Chollet, CC BY-SA 4.0 (5)</div></footer>'
-open('/home/user/lagekarte/flyer/flyer.html','w').write(f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Flyer Weihnachtsmarkt Koblenz</title><style>{css}</style></head><body><div class="page">{head}<div class="grid">{"".join(cards)}</div>{foot}</div></body></html>')
+
+.meet{{margin:3.5mm 19mm 0;background:#fff;border-radius:3mm;box-shadow:0 .4mm 1.2mm rgba(20,35,59,.18);display:flex;overflow:hidden;height:19mm}}
+.tree{{flex:0 0 34mm}}.tree svg{{width:100%;height:100%;display:block}}.mf{{flex:1;padding:2.5mm 5mm}}.mf h2{{font-size:12.5pt}}
+.lines{{display:flex;gap:5mm;margin-top:2.5mm}}.lines .line{{flex:1}}
+footer{{position:absolute;bottom:3mm;left:14mm;right:14mm;text-align:center;font-size:8pt;color:#5a6470;line-height:1.4}}footer b{{color:{RED}}}'''
+foot='<footer>Gehzeiten grob geschätzt, in ruhigem Tempo ggf. länger · Kopfsteinpflaster – festes Schuhwerk, ggf. Gehhilfe<br>Bei Unwohlsein Begleitung anrufen · Notruf <b>112</b> · Angaben ohne Gewähr<div class="credits">Fotos: Wikimedia Commons – Rolf Kranz, CC BY-SA 4.0 (1) · Yair-haklai, CC BY-SA 4.0 (2) · Holger Weinandt, CC BY-SA 3.0 DE (3, 4)</div></footer>'
+open('/home/user/lagekarte/flyer/flyer.html','w').write(f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Flyer Weihnachtsmarkt Koblenz</title><style>{css}</style></head><body><div class="page">{head}<div class="grid">{"".join(cards)}</div>{meet}{foot}</div></body></html>')
+
