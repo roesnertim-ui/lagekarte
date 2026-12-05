@@ -6,7 +6,7 @@ lons=[p[0] for p in route]+[v[1] for v in c.values()]; lats=[p[1] for p in route
 def px(lat,lon):
     n=2**Z*256; x=(lon+180)/360*n; y=(1-math.log(math.tan(math.radians(lat))+1/math.cos(math.radians(lat)))/math.pi)/2*n; return x,y
 xs,ys=zip(*[px(a,b) for a,b in zip(lats,lons)])
-W_MM,H_MM=180,117; pad=70
+W_MM,H_MM=180,140; pad=70
 x0,x1,y0,y1=min(xs)-pad,max(xs)+pad,min(ys)-pad,max(ys)+pad
 w,h=x1-x0,y1-y0; asp=W_MM/H_MM
 if w/h<asp: d=h*asp-w; x0-=d/2; x1+=d/2

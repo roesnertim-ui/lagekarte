@@ -23,7 +23,7 @@ for k,(x,y) in pts.items():
     mk+=f'<g transform="translate({x},{y})"><circle r="21" fill="#fff" opacity=".9"/><circle r="17" fill="{NAVY if s else GOLD}"/><text y="7.5" text-anchor="middle" font-size="{24 if s else 20}" font-weight="700" fill="#fff" font-family="Inter">{b}</text></g>'
 MK=M['markets']
 OFF={'Jesuitenplatz':(18,-46,'start'),'Am Plan':(-4,44,'middle'),'Görresplatz':(-6,48,'middle'),'Münzplatz':(-34,-4,'end'),'Rathaushof':(36,8,'start'),'Zentralplatz':(0,44,'middle'),'An der Liebfrauenkirche':(-8,-66,'middle')}
-NAME={'Zentralplatz':'Zentralplatz · Tourist-Info','Görresplatz':'Görresplatz','Rathaushof':'Rathaushof','An der Liebfrauenkirche':'Liebfrauenkirche'}
+NAME={'Görresplatz':'Görresplatz','Rathaushof':'Rathaushof','An der Liebfrauenkirche':'Liebfrauenkirche'}
 halo=''.join(f'<circle cx="{x}" cy="{y}" r="26" fill="{RED}" opacity=".16"/><circle cx="{x}" cy="{y}" r="26" fill="none" stroke="{RED}" stroke-width="1.6" stroke-dasharray="4 3" opacity=".55"/>' for k,(x,y) in MK.items())
 def tree(x,y,s=1): return f'<g transform="translate({x},{y}) scale({s})"><path d="M0-9L-5-2H-2.5L-6.5 4H6.5L2.5-2H5Z" fill="{GREENT}"/><rect x="-1.2" y="4" width="2.4" height="3" fill="#6b4a26"/><circle cx="0" cy="-9.5" r="1.6" fill="{GOLD}"/></g>'
 lab=''
@@ -70,7 +70,7 @@ h1{{font-family:"Inter Display",Inter;font-weight:700;font-size:27pt;letter-spac
 .start .leg{{color:{NAVY}}}
 h2{{font-family:"Inter Display",Inter;font-size:10.2pt;font-weight:700;color:{NAVY};margin:.6mm 0 .5mm;line-height:1.1;letter-spacing:-.01em}}
 p{{font-size:7.8pt;line-height:1.32;margin:0;color:#555}}
-.map{{margin:3.5mm 14mm 0;position:relative;border-radius:3.2mm;overflow:hidden;box-shadow:0 .3mm 1.5mm rgba(19,36,59,.15);height:117mm;outline:.35mm solid {GOLDL};outline-offset:-.35mm}}
+.map{{margin:3.5mm 14mm 0;position:relative;border-radius:3.2mm;overflow:hidden;box-shadow:0 .3mm 1.5mm rgba(19,36,59,.15);height:140mm;outline:.35mm solid {GOLDL};outline-offset:-.35mm}}
 .map img{{width:100%;height:100%;display:block;object-fit:cover}}.ov{{position:absolute;inset:0;width:100%;height:100%}}
 .legend{{position:absolute;left:2.5mm;top:2.5mm;background:rgba(255,255,255,.94);border-radius:2.4mm;padding:1.6mm 3mm;font-size:8pt;color:{NAVY};font-weight:600;display:flex;align-items:center;gap:2mm;box-shadow:0 .2mm 1mm rgba(0,0,0,.12)}}
 .lm{{display:flex;align-items:center;gap:1.6mm;margin-left:2mm;color:{RED}}}.lm em{{width:3.6mm;height:3.6mm;border-radius:50%;background:{RED};opacity:.85;box-shadow:0 0 0 .5mm #fff}}.legend span{{display:flex;align-items:center;gap:2mm}}.legend i{{display:inline-block;width:9mm;height:1.6mm;border-radius:1mm;background:{NAVY};box-shadow:0 0 0 .5mm #fff,0 0 0 .7mm #ddd}}
@@ -91,4 +91,4 @@ tipp=f'''<div class="tipp"><svg class="bk" viewBox="0 0 182 16" preserveAspectRa
 <div class="tr"><b>samstags 16:00 Uhr</b><br>bis 19.12.2026 · 11 € p. P.<br>Info &amp; Buchung: Tourist-Information<br>Forum Confluentes · 0261 129-1610</div></div>'''
 top=''.join(card(k) for k in ['liebfrauen','kastor','eck']); bot=''.join(card(k) for k in ['vier','schaengel','schloss'])
 mapdiv=f'<div class="map"><img src="img/stadtplan.png">{mapsvg}<div class="legend"><span><i></i>Rundweg&nbsp; ★ → 1 → 2 → 3 → 4 → 5 → ★</span><span class="lm"><em></em>Weihnachtsmarkt-Plätze</span></div><div class="attr">© OpenStreetMap-Mitwirkende</div></div>'
-open('/home/user/lagekarte/flyer/flyer.html','w').write(f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Weihnachtlicher Rundweg Koblenz</title><style>{css}</style></head><body><div class="page">{head}{info}<div class="cards">{top}</div>{mapdiv}{tipp}<div class="cards">{bot}</div>{fstars}{foot}</div></body></html>')
+open('/home/user/lagekarte/flyer/flyer.html','w').write(f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Weihnachtlicher Rundweg Koblenz</title><style>{css}</style></head><body><div class="page">{head}{info}<div class="cards">{top}</div>{mapdiv}<div class="cards">{bot}</div>{fstars}{foot}</div></body></html>')
