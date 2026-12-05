@@ -1,6 +1,6 @@
 import json, random, math
 random.seed(3)
-NAVY='#13243b'; GOLD='#b59a5b'; GOLDD='#8f7740'; GOLDL='#e3d3a6'; CHAR='#3d3d3c'; GREY='#7a7a78'; BG='#f8f6f1'
+NAVY='#13243b'; GOLD='#b59a5b'; GOLDD='#8f7740'; GOLDL='#e3d3a6'; CHAR='#3d3d3c'; GREY='#7a7a78'; BG='#f8f6f1'; RED='#a8232b'; GREENT='#ffffff'
 M=json.load(open('mapdata.json'))
 ST={
 'schloss':('★','Kurfürstliches Schloss','schloss_winter','Start & Ziel','Treffpunkt der Gruppe. Erbaut Ende des 18. Jh. für den letzten Trierer Kurfürsten.'),
@@ -21,9 +21,21 @@ mk=''
 for k,(x,y) in pts.items():
     b=ST[k][0]; s=k=='schloss'
     mk+=f'<g transform="translate({x},{y})"><circle r="21" fill="#fff" opacity=".9"/><circle r="17" fill="{NAVY if s else GOLD}"/><text y="7.5" text-anchor="middle" font-size="{24 if s else 20}" font-weight="700" fill="#fff" font-family="Inter">{b}</text></g>'
-mapsvg=f'''<svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" class="ov"><polyline points="{route}" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+MK=M['markets']
+OFF={'Jesuitenplatz':(18,-46,'start'),'Am Plan':(-4,44,'middle'),'Görresplatz':(-6,48,'middle'),'Münzplatz':(-34,-4,'end'),'Rathaushof':(36,8,'start'),'Zentralplatz':(0,44,'middle'),'An der Liebfrauenkirche':(-8,-66,'middle')}
+NAME={'Görresplatz':'Görresplatz','Rathaushof':'Rathaushof','An der Liebfrauenkirche':'Liebfrauenkirche'}
+halo=''.join(f'<circle cx="{x}" cy="{y}" r="26" fill="{RED}" opacity=".16"/><circle cx="{x}" cy="{y}" r="26" fill="none" stroke="{RED}" stroke-width="1.6" stroke-dasharray="4 3" opacity=".55"/>' for k,(x,y) in MK.items())
+def tree(x,y,s=1): return f'<g transform="translate({x},{y}) scale({s})"><path d="M0-9L-5-2H-2.5L-6.5 4H6.5L2.5-2H5Z" fill="{GREENT}"/><rect x="-1.2" y="4" width="2.4" height="3" fill="#6b4a26"/><circle cx="0" cy="-9.5" r="1.6" fill="{GOLD}"/></g>'
+lab=''
+for k,(x,y) in MK.items():
+    dx,dy,a=OFF[k]; n=NAME.get(k,k); w=len(n)*8.6+30
+    bx={'middle':x+dx-w/2,'start':x+dx,'end':x+dx-w}[a]
+    ax={'middle':x+dx,'start':x+dx+4,'end':x+dx-4}[a]
+    lab+=f'<line x1="{x}" y1="{y}" x2="{ax:.1f}" y2="{y+dy}" stroke="{RED}" stroke-width="1.6"/><circle cx="{x}" cy="{y}" r="3" fill="{RED}"/>'
+    lab+=f'<g><rect x="{bx:.1f}" y="{y+dy-13:.1f}" width="{w:.1f}" height="26" rx="13" fill="{RED}" stroke="#fff" stroke-width="2"/>{tree(bx+14,y+dy,1)}<text x="{bx+25:.1f}" y="{y+dy+5:.1f}" font-size="14.5" font-weight="600" fill="#fff" font-family="Inter">{n}</text></g>'
+mapsvg=f'''<svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" class="ov">{halo}<polyline points="{route}" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="{route}" fill="none" stroke="{NAVY}" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="{route}" fill="none" stroke="{GOLDL}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 9"/>{mk}</svg>'''
+<polyline points="{route}" fill="none" stroke="{GOLDL}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 9"/>{mk}{lab}</svg>'''
 # festive header: bokeh + hanging stars + fir sprigs
 bok=''.join(f'<circle cx="{random.uniform(0,210):.1f}" cy="{random.uniform(0,48):.1f}" r="{random.choice([.6,1,1.4,2,3]):.1f}" fill="{random.choice([GOLD,GOLDL,"#fff"])}" opacity="{random.uniform(.15,.5):.2f}"/>' for _ in range(60))
 def star(cx,cy,r,f):
@@ -61,13 +73,13 @@ p{{font-size:7.8pt;line-height:1.32;margin:0;color:#555}}
 .map{{margin:3.5mm 14mm 0;position:relative;border-radius:3.2mm;overflow:hidden;box-shadow:0 .3mm 1.5mm rgba(19,36,59,.15);height:140mm;outline:.35mm solid {GOLDL};outline-offset:-.35mm}}
 .map img{{width:100%;height:100%;display:block;object-fit:cover}}.ov{{position:absolute;inset:0;width:100%;height:100%}}
 .legend{{position:absolute;left:2.5mm;top:2.5mm;background:rgba(255,255,255,.94);border-radius:2.4mm;padding:1.6mm 3mm;font-size:8pt;color:{NAVY};font-weight:600;display:flex;align-items:center;gap:2mm;box-shadow:0 .2mm 1mm rgba(0,0,0,.12)}}
-.legend i{{display:inline-block;width:9mm;height:1.6mm;border-radius:1mm;background:{NAVY};box-shadow:0 0 0 .5mm #fff,0 0 0 .7mm #ddd}}
+.lm{{display:flex;align-items:center;gap:1.6mm;margin-left:2mm;color:{RED}}}.lm em{{width:3.6mm;height:3.6mm;border-radius:50%;background:{RED};opacity:.85;box-shadow:0 0 0 .5mm #fff}}.legend span{{display:flex;align-items:center;gap:2mm}}.legend i{{display:inline-block;width:9mm;height:1.6mm;border-radius:1mm;background:{NAVY};box-shadow:0 0 0 .5mm #fff,0 0 0 .7mm #ddd}}
 .attr{{position:absolute;right:1.5mm;bottom:1mm;font-size:5.8pt;background:rgba(255,255,255,.85);padding:.3mm 1.2mm;border-radius:1mm;color:{GREY}}}
 footer{{position:absolute;bottom:3mm;left:14mm;right:14mm;text-align:center;font-size:7.3pt;color:{GREY};line-height:1.4}}footer b{{color:{NAVY}}}
 .wish{{font-family:"Inter Display",Inter;font-weight:300;font-size:10.5pt;color:{GOLDD};margin-bottom:.8mm;letter-spacing:.02em}}
 .stars{{position:absolute;left:0;right:0;bottom:0;height:20mm;width:100%}}.credits{{font-size:5.5pt;color:#9a9a98;margin-top:.4mm}}'''
-foot=f'<footer><div class="wish">✦ Wir wünschen Ihnen einen schönen Ausflug und frohe Weihnachten ✦</div>Gehzeiten laut OpenStreetMap-Routing, in ruhigem Tempo länger · Festes Schuhwerk · Im Notfall Begleitung anrufen, Notruf <b>112</b><div class="credits">Karte © OpenStreetMap-Mitwirkende (ODbL) · Fotos: Wikimedia Commons – Rolf Kranz, CC BY-SA 4.0 (★, 1) · Holger Weinandt, CC BY-SA 3.0 DE (2, 4, 5) · Yair-haklai, CC BY-SA 4.0 (3) · Angaben ohne Gewähr</div></footer>'
+foot=f'<footer><div class="wish">✦ Wir wünschen Ihnen einen schönen Ausflug und frohe Weihnachten ✦</div><div class="credits">Karte © OpenStreetMap-Mitwirkende (ODbL) · Fotos: Wikimedia Commons – Rolf Kranz, CC BY-SA 4.0 (★, 1) · Holger Weinandt, CC BY-SA 3.0 DE (2, 4, 5) · Yair-haklai, CC BY-SA 4.0 (3)</div></footer>'
 fstars='<svg class="stars" viewBox="0 0 210 20" preserveAspectRatio="none"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e4b5"/><stop offset="1" stop-color="'+GOLDD+'"/></linearGradient></defs>'+''.join(star(x,y,r,'url(#g2)') for x,y,r in [(8,9,1.6),(16,15,1),(22,6,.8),(188,6,.8),(195,14,1.1),(203,8,1.6)])+'</svg>'
 top=''.join(card(k) for k in ['liebfrauen','kastor','eck']); bot=''.join(card(k) for k in ['vier','schaengel','schloss'])
-mapdiv=f'<div class="map"><img src="img/stadtplan.png">{mapsvg}<div class="legend"><i></i>Rundweg&nbsp; ★ → 1 → 2 → 3 → 4 → 5 → ★</div><div class="attr">© OpenStreetMap-Mitwirkende</div></div>'
+mapdiv=f'<div class="map"><img src="img/stadtplan.png">{mapsvg}<div class="legend"><span><i></i>Rundweg&nbsp; ★ → 1 → 2 → 3 → 4 → 5 → ★</span><span class="lm"><em></em>Weihnachtsmarkt-Plätze</span></div><div class="attr">© OpenStreetMap-Mitwirkende</div></div>'
 open('/home/user/lagekarte/flyer/flyer.html','w').write(f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Weihnachtlicher Rundweg Koblenz</title><style>{css}</style></head><body><div class="page">{head}{info}<div class="cards">{top}</div>{mapdiv}<div class="cards">{bot}</div>{fstars}{foot}</div></body></html>')
