@@ -1,63 +1,73 @@
-import segno, urllib.parse, html, json
-NAVY='#14233b'; CREAM='#f4e8c8'; GOLD='#f2b84b'; RED='#a3161f'; GREEN='#1f5a37'
+import json, random, math
+random.seed(3)
+NAVY='#13243b'; GOLD='#b59a5b'; GOLDD='#8f7740'; GOLDL='#e3d3a6'; CHAR='#3d3d3c'; GREY='#7a7a78'; BG='#f8f6f1'
 M=json.load(open('mapdata.json'))
-def qr(q):
-    url="https://www.google.com/maps/search/?api=1&query="+urllib.parse.quote_plus(q)
-    return segno.make(url,error='m').svg_inline(scale=4,border=0,dark=NAVY)
 ST={
-'schloss':('★','Kurfürstliches Schloss','Kurfürstliches Schloss Koblenz','schloss_winter','Start &amp; Ziel','Treffpunkt der Gruppe. Erbaut Ende des 18. Jh. für den letzten Trierer Kurfürsten.',True),
-'schaengel':('1','Schängel&shy;brunnen','Schängelbrunnen Koblenz','schaengelbrunnen','ca. 10 Min. ab Schloss','Der Koblenzer Lausbub spuckt ab und zu Wasser. Im Winter evtl. abgestellt.',False),
-'vier':('2','Vier Türme','Vier Türme Koblenz','vier_tuerme','ca. 5 Min.','Vier Eckhäuser mit verzierten Erkern aus dem 17. Jahrhundert.',False),
-'liebfrauen':('3','Liebfrauen&shy;kirche','Liebfrauenkirche Koblenz','liebfrauenkirche','ca. 2–3 Min.','Barocke Zwiebeltürme. Drinnen ruhig und warm – gut für eine Pause.',False),
-'kastor':('4','Basilika St. Kastor','Basilika St. Kastor Koblenz','st_kastor','ca. 10 Min.','Älteste Kirche der Stadt, geweiht 836. Davor der Kastorbrunnen.',False),
-'eck':('5','Deutsches Eck','Deutsches Eck Koblenz','deutsches_eck','ca. 5 Min.','Hier mündet die Mosel in den Rhein. Denkmal nur über Treppen.',False),
+'schloss':('★','Kurfürstliches Schloss','schloss_winter','Start & Ziel','Treffpunkt der Gruppe. Erbaut Ende des 18. Jh. für den letzten Trierer Kurfürsten.'),
+'schaengel':('1','Schängel&shy;brunnen','schaengelbrunnen','10 Min.','Der Koblenzer Lausbub spuckt ab und zu Wasser. Im Winter evtl. abgestellt.'),
+'vier':('2','Vier Türme','vier_tuerme','5 Min.','Vier Eckhäuser mit kunstvoll verzierten Erkern aus dem 17. Jahrhundert.'),
+'liebfrauen':('3','Liebfrauen&shy;kirche','liebfrauenkirche','2–3 Min.','Barocke Zwiebeltürme. Drinnen ruhig und warm – gut für eine Pause.'),
+'kastor':('4','Basilika St. Kastor','st_kastor','10 Min.','Älteste Kirche der Stadt, geweiht 836. Davor der Kastorbrunnen.'),
+'eck':('5','Deutsches Eck','deutsches_eck','5 Min.','Hier mündet die Mosel in den Rhein. Denkmal nur über Treppen.'),
 }
+WALK='<svg class="ic" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2.2" fill="currentColor"/><path d="M10.5 8.5l-3 2.2-1 4M10.5 8.5l2.5.8 1.8 3.2 2.7 1M10.5 8.5l-1 5.5 3 3 1 5M9.5 14l-2.3 3.6-2.7 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+STAR='<svg class="ic" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="currentColor"/></svg>'
 def card(k):
-    b,n,q,img,leg,t,start=ST[k]
-    return f'''<div class="card{' start' if start else ''}"><div class="top"><img src="img/{img}.jpg"><div class="tt"><div class="b">{b}</div><h2>{n}</h2><div class="leg">{leg}</div></div></div>
-<div class="bot"><p>{t}</p><div class="qr">{qr(q)}</div></div></div>'''
+    b,n,img,leg,t=ST[k]; s=k=='schloss'
+    return f'''<div class="card{' start' if s else ''}"><div class="ph"><img src="img/{img}.jpg"><div class="chip">{b}</div></div><div class="cb"><div class="leg">{STAR if s else WALK}{leg}</div><h2>{n}</h2><p>{t}</p></div></div>'''
 pts=M['pts']; W,H=M['w'],M['h']
 route=' '.join(f'{x},{y}' for x,y in M['route'])
 mk=''
 for k,(x,y) in pts.items():
-    b=ST[k][0]; col=GREEN if k=='schloss' else RED
-    mk+=f'<g transform="translate({x},{y})"><circle r="19" fill="{col}" stroke="{GOLD}" stroke-width="4"/><text y="8" text-anchor="middle" font-size="{26 if b=="★" else 23}" font-weight="700" fill="#fff" font-family="Inter">{b}</text></g>'
-mapsvg=f'''<svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" class="ov"><polyline points="{route}" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>
-<polyline points="{route}" fill="none" stroke="{RED}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 7"/>{mk}</svg>'''
-lights=''.join(f'<circle cx="{10+i*20}" cy="{6+14*(1-((i*20-100)/100)**2)*0.9:.1f}" r="3.2" fill="{["#f2b84b","#e24a4a","#7fd08a","#ffffff"][i%4]}"/>' for i in range(11))
-def flake(x,y,s,o):
-    return f'<svg class="fl" style="left:{x}mm;top:{y}mm;width:{s}mm;opacity:{o}" viewBox="-10 -10 20 20"><g stroke="#c9d6e4" stroke-width="1.3" stroke-linecap="round">'+''.join(f'<g transform="rotate({a})"><line y1="0" y2="-9"/><line x1="0" y1="-5" x2="-3" y2="-8"/><line x1="0" y1="-5" x2="3" y2="-8"/></g>' for a in range(0,360,60))+'</g></svg>'
-head=f'''<header><svg class="lights" viewBox="0 0 220 26" preserveAspectRatio="none"><path d="M10 6 Q110 33 210 6" fill="none" stroke="#5d6f8d" stroke-width=".8"/>{lights}</svg>
-{flake(174,8,10,.5)}{flake(189,21,6,.4)}{flake(13,20,7,.35)}
-<div class="kick">Gruppenausflug · Hufeland-Klinik Bad Ems</div><h1>Weihnachtlicher Rundweg Koblenz</h1>
-<div class="sub">Vom Schloss über den Weihnachtsmarkt zum Deutschen Eck und zurück · rund 4 km</div></header>
-<div class="how"><div><b>QR-Code scannen</b> → Google Maps mit Infos und <b>„Route“</b></div><div class="meetl"><b>Zurück am Schloss:</b><i></i><b>Uhr</b><b style="margin-left:4mm">Tel.&nbsp;Begleitung:</b><i class="w"></i></div></div>'''
-css=f'''@page{{size:A4;margin:0}}*{{box-sizing:border-box}}body{{margin:0;font-family:Inter,sans-serif;color:{NAVY}}}
-.page{{width:210mm;height:297mm;background:#fbf6ec;position:relative;overflow:hidden}}
-header{{background:linear-gradient(180deg,#0d1a2e,#1d3354);color:#fff;padding:9mm 14mm 2.5mm;position:relative;text-align:center}}
-.lights{{position:absolute;left:0;top:0;width:210mm;height:11mm}}.fl{{position:absolute}}
-.kick{{font-size:7.5pt;letter-spacing:.14em;text-transform:uppercase;color:{GOLD};font-weight:600}}
-h1{{font-family:Caladea,serif;font-size:23pt;margin:.3mm 0 0;font-weight:700}}
-.sub{{font-family:Caladea,serif;font-style:italic;font-size:11pt;color:{CREAM}}}
-.how{{margin:2mm 14mm 0;font-size:8.5pt;display:flex;justify-content:space-between;align-items:flex-end;gap:4mm}}
-.meetl{{white-space:nowrap;display:flex;align-items:flex-end;gap:1.5mm}}.meetl i{{width:16mm;border-bottom:1px solid {NAVY};height:3.5mm}}.meetl i.w{{width:30mm}}
-.cards{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm;margin:2.5mm 14mm 0}}
-.card{{background:#fff;border-radius:2.5mm;box-shadow:0 .4mm 1.2mm rgba(20,35,59,.18);padding:2mm;border-top:1.2mm solid {RED}}}
-.card.start{{border-top-color:{GREEN};background:#fffdf7}}
-.top{{display:flex;gap:2mm;align-items:flex-start}}.top img{{width:25mm;height:auto;border-radius:1.2mm;display:block;flex:0 0 25mm}}
-.tt{{flex:1}}.b{{width:6.5mm;height:6.5mm;border-radius:50%;background:{RED};color:#fff;font-weight:700;font-size:9.5pt;display:flex;align-items:center;justify-content:center;border:.5mm solid {GOLD};margin-bottom:.8mm}}
-.start .b{{background:{GREEN}}}
-h2{{font-family:Caladea,serif;color:{RED};font-size:10.8pt;margin:0;line-height:1.05;hyphens:manual}}.start h2{{color:{GREEN}}}
-.leg{{font-size:7.3pt;color:{GREEN};font-weight:700;margin-top:.6mm}}
-.bot{{display:flex;gap:2mm;align-items:flex-end;margin-top:1.6mm}}p{{font-size:8.2pt;line-height:1.28;margin:0;flex:1;align-self:flex-start}}
-.qr svg{{width:17mm;height:17mm;display:block}}
-.map{{margin:3mm 14mm 0;position:relative;border-radius:2.5mm;overflow:hidden;box-shadow:0 .4mm 1.5mm rgba(20,35,59,.25);border:1mm solid #fff;height:141mm}}
+    b=ST[k][0]; s=k=='schloss'
+    mk+=f'<g transform="translate({x},{y})"><circle r="21" fill="#fff" opacity=".9"/><circle r="17" fill="{NAVY if s else GOLD}"/><text y="7.5" text-anchor="middle" font-size="{24 if s else 20}" font-weight="700" fill="#fff" font-family="Inter">{b}</text></g>'
+mapsvg=f'''<svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" class="ov"><polyline points="{route}" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="{route}" fill="none" stroke="{NAVY}" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="{route}" fill="none" stroke="{GOLDL}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 9"/>{mk}</svg>'''
+# festive header: bokeh + hanging stars + fir sprigs
+bok=''.join(f'<circle cx="{random.uniform(0,210):.1f}" cy="{random.uniform(0,48):.1f}" r="{random.choice([.6,1,1.4,2,3]):.1f}" fill="{random.choice([GOLD,GOLDL,"#fff"])}" opacity="{random.uniform(.15,.5):.2f}"/>' for _ in range(60))
+def star(cx,cy,r,f):
+    p=' '.join(f'{cx+(r if i%2==0 else r*.4)*math.sin(i*math.pi/5):.2f},{cy-(r if i%2==0 else r*.4)*math.cos(i*math.pi/5):.2f}' for i in range(10))
+    return f'<polygon points="{p}" fill="{f}"/>'
+hang=''.join(f'<line x1="{x}" y1="0" x2="{x}" y2="{l}" stroke="{GOLDL}" stroke-width=".25" opacity=".7"/>'+star(x,l+r,r,'url(#gg)') for x,l,r in [(14,6,2.6),(24,13,1.8),(33,4,1.4),(177,5,1.5),(187,12,2.8),(198,7,1.9)])
+def sprig(x,y,rot,sc):
+    n=''.join(f'<line x1="{i}" y1="0" x2="{i+3}" y2="{s*4.5}" />' for i in range(0,22,2) for s in (1,-1))
+    return f'<g transform="translate({x},{y}) rotate({rot}) scale({sc})" stroke="#2f5d43" stroke-width=".9" stroke-linecap="round"><line x1="0" y1="0" x2="24" y2="0" stroke="#5b4a2a" stroke-width="1"/>{n}</g>'
+deco=sprig(-2,47,-12,1.2)+sprig(212,47,-168,1.2)+f'<circle cx="25" cy="42" r="2.3" fill="#b0262c"/><circle cx="29" cy="44.5" r="1.8" fill="{GOLD}"/><circle cx="185" cy="42" r="2.3" fill="#b0262c"/><circle cx="181" cy="44.5" r="1.8" fill="{GOLD}"/>'
+head=f'''<header><svg class="hd" viewBox="0 0 210 48" preserveAspectRatio="none"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e4b5"/><stop offset=".5" stop-color="{GOLD}"/><stop offset="1" stop-color="{GOLDD}"/></linearGradient></defs>{bok}{hang}{deco}</svg>
+<div class="eyebrow">Hufeland-Klinik Bad Ems · Gruppenausflug</div><h1>Weihnachtlicher Rundweg</h1><div class="sub">durch die Koblenzer Altstadt</div></header>'''
+info=f'''<div class="info"><div class="pill">{WALK}<b>ca. 4 km</b><span>· rund 1 Std. Gehzeit</span></div><div class="pill">{STAR}<b>Start &amp; Ziel:</b><span>Schloss</span></div>
+<div class="pill fill"><b>Zurück um</b><i></i><b>Uhr</b></div><div class="pill fill"><b>Tel.</b><i class="w"></i></div></div>'''
+css=f'''@page{{size:A4;margin:0}}*{{box-sizing:border-box}}body{{margin:0;font-family:Inter,sans-serif;color:{CHAR};-webkit-font-smoothing:antialiased}}
+.page{{width:210mm;height:297mm;background:{BG};position:relative;overflow:hidden}}
+header{{height:48mm;background:radial-gradient(120% 140% at 50% 0%,#22385a 0%,{NAVY} 55%,#0b1626 100%);color:#fff;text-align:center;position:relative;padding-top:12.5mm}}
+.hd{{position:absolute;inset:0;width:100%;height:100%}}header>div,header>h1{{position:relative}}
+.eyebrow{{font-size:7.5pt;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:{GOLDL}}}
+h1{{font-family:"Inter Display",Inter;font-weight:700;font-size:27pt;letter-spacing:-.02em;margin:1.2mm 0 0;line-height:1;background:linear-gradient(180deg,#fff 30%,#f1e3b8 100%);-webkit-background-clip:text;color:transparent}}
+.sub{{font-family:"Inter Display",Inter;font-weight:300;font-size:13pt;color:{GOLDL};margin-top:1.4mm}}
+.info{{display:flex;gap:2.5mm;margin:-4.5mm 14mm 0;position:relative}}
+.pill{{background:#fff;border-radius:3mm;box-shadow:0 .3mm 1.2mm rgba(19,36,59,.12);padding:2mm 3mm;display:flex;align-items:center;gap:1.6mm;font-size:8pt;white-space:nowrap}}
+.pill b{{color:{NAVY};font-weight:600}}.pill span{{color:{GREY}}}.pill .ic{{width:4mm;height:4mm;color:{GOLD}}}
+.pill.fill i{{display:block;width:11mm;border-bottom:.25mm solid {GREY};height:3.5mm}}.pill.fill i.w{{width:28mm}}.pill.fill:last-child{{flex:1}}.pill.fill:last-child i{{flex:1}}
+.cards{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm;margin:3.5mm 14mm 0;align-items:start}}
+.card{{background:#fff;border-radius:3.2mm;overflow:hidden;box-shadow:0 .3mm 1.5mm rgba(19,36,59,.12)}}
+.card{{display:flex;align-items:center;gap:2.5mm;padding:2mm}}.ph{{position:relative;line-height:0;flex:0 0 28mm}}.ph img{{width:28mm;height:auto;display:block;border-radius:2mm}}
+.chip{{position:absolute;left:-1mm;top:-1mm;width:6.5mm;height:6.5mm;border-radius:50%;background:{GOLD};color:#fff;font-weight:700;font-size:10pt;display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 0 0 .6mm rgba(255,255,255,.85)}}
+.start .chip{{background:{NAVY}}}
+.cb{{flex:1;padding:.5mm .5mm .5mm 0}}.leg{{display:flex;align-items:center;gap:1mm;font-size:7.2pt;font-weight:600;color:{GOLDD};text-transform:uppercase;letter-spacing:.05em}}.leg .ic{{width:3.3mm;height:3.3mm}}
+.start .leg{{color:{NAVY}}}
+h2{{font-family:"Inter Display",Inter;font-size:10.2pt;font-weight:700;color:{NAVY};margin:.6mm 0 .5mm;line-height:1.1;letter-spacing:-.01em}}
+p{{font-size:7.8pt;line-height:1.32;margin:0;color:#555}}
+.map{{margin:3.5mm 14mm 0;position:relative;border-radius:3.2mm;overflow:hidden;box-shadow:0 .3mm 1.5mm rgba(19,36,59,.15);height:140mm;outline:.35mm solid {GOLDL};outline-offset:-.35mm}}
 .map img{{width:100%;height:100%;display:block;object-fit:cover}}.ov{{position:absolute;inset:0;width:100%;height:100%}}
-.attr{{position:absolute;right:1.5mm;bottom:1mm;font-size:6pt;background:rgba(255,255,255,.85);padding:.3mm 1.2mm;border-radius:1mm}}
-.mtitle{{position:absolute;left:2mm;top:2mm;background:{NAVY};color:#fff;font-family:Caladea,serif;font-size:10.5pt;padding:1mm 3mm;border-radius:1.5mm}}
-footer{{position:absolute;bottom:2.5mm;left:14mm;right:14mm;text-align:center;font-size:7.2pt;color:#5a6470;line-height:1.35}}footer b{{color:{RED}}}
-.credits{{font-size:5.5pt;color:#8a929b;margin-top:.4mm}}'''
-foot='<footer>Gehzeiten laut OpenStreetMap-Routing, in ruhigem Tempo länger · Festes Schuhwerk · Notfall: Begleitung anrufen, Notruf <b>112</b><div class="credits">Karte © OpenStreetMap-Mitwirkende (ODbL) · Fotos: Wikimedia Commons – Rolf Kranz, CC BY-SA 4.0 (★, 1) · Holger Weinandt, CC BY-SA 3.0 DE (2, 4, 5) · Yair-haklai, CC BY-SA 4.0 (3) · Angaben ohne Gewähr</div></footer>'
+.legend{{position:absolute;left:2.5mm;top:2.5mm;background:rgba(255,255,255,.94);border-radius:2.4mm;padding:1.6mm 3mm;font-size:8pt;color:{NAVY};font-weight:600;display:flex;align-items:center;gap:2mm;box-shadow:0 .2mm 1mm rgba(0,0,0,.12)}}
+.legend i{{display:inline-block;width:9mm;height:1.6mm;border-radius:1mm;background:{NAVY};box-shadow:0 0 0 .5mm #fff,0 0 0 .7mm #ddd}}
+.attr{{position:absolute;right:1.5mm;bottom:1mm;font-size:5.8pt;background:rgba(255,255,255,.85);padding:.3mm 1.2mm;border-radius:1mm;color:{GREY}}}
+footer{{position:absolute;bottom:3mm;left:14mm;right:14mm;text-align:center;font-size:7.3pt;color:{GREY};line-height:1.4}}footer b{{color:{NAVY}}}
+.wish{{font-family:"Inter Display",Inter;font-weight:300;font-size:10.5pt;color:{GOLDD};margin-bottom:.8mm;letter-spacing:.02em}}
+.stars{{position:absolute;left:0;right:0;bottom:0;height:20mm;width:100%}}.credits{{font-size:5.5pt;color:#9a9a98;margin-top:.4mm}}'''
+foot=f'<footer><div class="wish">✦ Wir wünschen Ihnen einen schönen Ausflug und frohe Weihnachten ✦</div>Gehzeiten laut OpenStreetMap-Routing, in ruhigem Tempo länger · Festes Schuhwerk · Im Notfall Begleitung anrufen, Notruf <b>112</b><div class="credits">Karte © OpenStreetMap-Mitwirkende (ODbL) · Fotos: Wikimedia Commons – Rolf Kranz, CC BY-SA 4.0 (★, 1) · Holger Weinandt, CC BY-SA 3.0 DE (2, 4, 5) · Yair-haklai, CC BY-SA 4.0 (3) · Angaben ohne Gewähr</div></footer>'
+fstars='<svg class="stars" viewBox="0 0 210 20" preserveAspectRatio="none"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e4b5"/><stop offset="1" stop-color="'+GOLDD+'"/></linearGradient></defs>'+''.join(star(x,y,r,'url(#g2)') for x,y,r in [(8,9,1.6),(16,15,1),(22,6,.8),(188,6,.8),(195,14,1.1),(203,8,1.6)])+'</svg>'
 top=''.join(card(k) for k in ['liebfrauen','kastor','eck']); bot=''.join(card(k) for k in ['vier','schaengel','schloss'])
-mapdiv=f'<div class="map"><img src="img/stadtplan.png">{mapsvg}<div class="mtitle">Rundweg ★ → 1 → 2 → 3 → 4 → 5 → ★</div><div class="attr">© OpenStreetMap-Mitwirkende</div></div>'
-open('/home/user/lagekarte/flyer/flyer.html','w').write(f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Rundweg Weihnachtsmarkt Koblenz</title><style>{css}</style></head><body><div class="page">{head}<div class="cards">{top}</div>{mapdiv}<div class="cards">{bot}</div>{foot}</div></body></html>')
+mapdiv=f'<div class="map"><img src="img/stadtplan.png">{mapsvg}<div class="legend"><i></i>Rundweg&nbsp; ★ → 1 → 2 → 3 → 4 → 5 → ★</div><div class="attr">© OpenStreetMap-Mitwirkende</div></div>'
+open('/home/user/lagekarte/flyer/flyer.html','w').write(f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Weihnachtlicher Rundweg Koblenz</title><style>{css}</style></head><body><div class="page">{head}{info}<div class="cards">{top}</div>{mapdiv}<div class="cards">{bot}</div>{fstars}{foot}</div></body></html>')
