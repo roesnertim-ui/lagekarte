@@ -459,8 +459,10 @@ function emSvg(e,f){const st=emStyle(e,f),k=esc(emKurz(f)),L=emKurz(f).length,fs
  return fz({f:st.f,s:st.s,tc:st.tc,lf,dl,w3,rd:/^(RTW|NEF)/.test(f),t:k,ts:(lf||dl||/^(RTW|NEF)/.test(f))?Math.min(fs,30):fs,sm:lf||dl||/^(RTW|NEF)/.test(f)})}
 const emOrt=(e,o)=>/^(VG-Ebene|Kreisebene|Kreisgebiet|–)$/.test(o)?e.replace(/^FW (VG |Stadt )?/,'').replace(/\s*\(.*\)/,''):o;
 const EMKEYS=[];
-for(const [e,o,f,frn,sh] of EMDATA){const k='em:'+frn,ort=emOrt(e,o);EMKEYS.push(k);
- SYM[k]={k,n:`${f} – ${ort}${sh?' '+sh:''}`,c:'Einsatzmittel',uri:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv(emSvg(e,f))),em:{e,o,f,frn,lab:`${ort}${sh?' '+sh:''}`},s:`${e} ${o} ${f} ${frn} ${sh}`.toLowerCase()}}
+for(const [e,o,f,frn0,sh] of EMDATA){const k='em:'+frn0,frn=frn0.replace(/\s+/g,' ').trim(),ort=emOrt(e,o);EMKEYS.push(k);
+ // Landesfahrzeuge RLP: Kennung ist der Funkrufname "Rheinpfalz …"
+ const land=/^Land RLP/.test(e),lab=land?frn:`${ort}${sh?' '+sh:''}`;
+ SYM[k]={k,n:land?`${f} – ${frn}${o!=='–'?' ('+o+')':''}`:`${f} – ${ort}${sh?' '+sh:''}`,c:'Einsatzmittel',uri:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv(emSvg(e,f))),em:{e,o,f,frn,lab},s:`${e} ${o} ${f} ${frn} ${sh}`.toLowerCase()}}
 function emList(m){const L=m.items.filter(x=>x.t==='sym'&&SYM[x.k]?.em);if(!L.length)return'';
  return `<h2>Einsatzmittel auf dem Blatt</h2><table><tr><th>Fahrzeug</th><th>Ort / Einheit</th><th>Funkrufname</th><th>Beschriftung</th></tr>${L.map(x=>{const E=SYM[x.k].em;return `<tr><td>${esc(E.f)}</td><td>${esc(E.o==='–'||/Ebene|gebiet/.test(E.o)?E.e:E.o+' ('+E.e+')')}</td><td>${esc(E.frn)}</td><td>${esc(x.l||'')}</td></tr>`}).join('')}</table>`}
 
