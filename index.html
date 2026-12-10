@@ -301,7 +301,7 @@ button.dot.on{box-shadow:0 0 0 2px var(--tint)}
  <p class="hint">Gerade, formatfüllend und ohne Spiegelung fotografieren. Die Auswertung läuft nur auf diesem Gerät, die Fotos werden nicht gespeichert. Nur mit Einverständnis der Person verwenden.</p>
  <div class="row" style="margin-top:8px"><button class="pri" id="scanOk" disabled>Übernehmen</button><button class="ghost fix" onclick="this.closest('dialog').close()">Abbrechen</button></div></dialog>
 <input id="scanFile" type="file" accept="image/*" capture="environment" hidden>
-<dialog id="dHelp"><div class="row" style="align-items:center"><h2 style="margin:0;flex:1 1 auto">Hilfe</h2><a class="btn" href="kurzanleitung.pdf" target="_blank" rel="noopener" style="display:flex;align-items:center;text-decoration:none;color:var(--ink)">Kurzanleitung (PDF)</a><button class="sm fix" onclick="this.closest('dialog').close()">Schließen</button></div>
+<dialog id="dHelp"><div class="row" style="align-items:center"><h2 style="margin:0;flex:1 1 auto">Hilfe <span class="hint" style="font-weight:400">Version 30</span></h2><a class="btn" href="kurzanleitung.pdf" target="_blank" rel="noopener" style="display:flex;align-items:center;text-decoration:none;color:var(--ink)">Kurzanleitung (PDF)</a><button class="sm fix" onclick="this.closest('dialog').close()">Schließen</button></div>
 <div class="help">
 <details open><summary>Grundbedienung Karte</summary><ul>
 <li><b>Auswahl</b> aktiv: Element antippen = markieren, ziehen = verschieben. Leere Fläche ziehen = Karte verschieben, zwei Finger = zoomen.</li>
@@ -1095,7 +1095,10 @@ $('docPrint').onclick=async()=>{const o=op();if(!o)return;const l=(o.maps||[]).f
 $('dEmF').onsubmit=async e=>{e.preventDefault();const pw=$('emPw').value;if(!pw)return;$('emGo').disabled=true;$('emErr').textContent='Prüfe …';
  try{await emUnlock(pw);$('dEm').close();toast('Fahrzeugliste freigeschaltet');palRender();renderMap();renderTools()}catch(err){$('emErr').textContent=crypto?.subtle?'Passwort falsch.':'Entschlüsseln ist hier nicht möglich (nur über https).'}finally{$('emGo').disabled=false}};
 if(!op())newDoc();openDoc(db.cur);emAuto().then(ok=>{if(ok){renderMap();renderTools()}});setTimeout(phGc,3000);
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+ // Neue Version: sobald der neue Service Worker übernimmt, einmal neu laden (vorher speichern)
+ const had=!!navigator.serviceWorker.controller;let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=1;save();location.reload()}});
+ navigator.serviceWorker.register('sw.js').then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}
 try{navigator.storage?.persist?.()}catch(e){}
 if(navigator.standalone===false&&/iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document&&!localStorage.getItem(KEY+'.hint')){toast('Tipp: Teilen → „Zum Home-Bildschirm“ – dann läuft die Lagekarte wie eine App, auch offline.');try{localStorage.setItem(KEY+'.hint','1')}catch(e){}}
 }
